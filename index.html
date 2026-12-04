@@ -459,7 +459,7 @@ p.lede{text-align:center;color:var(--dim);font-size:14.5px;line-height:1.75;font
 .dua-chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:0 0 16px}
 .dua-chips button{font-size:12.5px;padding:9px 15px;border-radius:999px;cursor:pointer;background:var(--card);border:1px solid var(--card-br);color:var(--ink);transition:background .3s,transform .12s}
 .dua-chips button:hover{transform:translateY(-2px)}
-label.fld{display:block;font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--soft);margin:0 0 7px;transition:color .5s ease}
+label.fld{display:block;font-size:12.5px;letter-spacing:.04em;color:var(--soft);margin:0 0 7px;transition:color .5s ease}
 textarea{width:100%;min-height:92px;resize:vertical;border-radius:16px;padding:14px;font-family:"Outfit",sans-serif;font-size:14.5px;line-height:1.65;color:var(--ink);background:var(--card);border:1px solid var(--card-br);transition:background .5s,color .5s,border-color .5s}
 textarea::placeholder{color:var(--soft)}
 .diya-row{display:flex;align-items:center;justify-content:center;gap:11px;margin:16px 0}
@@ -647,9 +647,6 @@ body.shut #soundBtn,body.shut #rail{opacity:0;pointer-events:none}
   <p class="urdu" style="text-align:center;font-size:16px">&#1570;&#1662; &#1705;&#1575; &#1570;&#1606;&#1575; &#1729;&#1605;&#1575;&#1585;&#1740; &#1582;&#1608;&#1588;&#1740; &#1729;&#1746;</p>
   <p class="lede">With love and duas from the Khattak and Siddiqui families.</p>
   <button class="btn" id="finaleBtn">Baaje dhol, phir se</button>
-  <p class="note mt" style="letter-spacing:.2em;text-transform:uppercase;font-size:10px">
-    18 Kasi Bodla Road &middot; Multan &middot; 2026&ndash;2027
-  </p>
 </section>
 
 </div><!-- /#app -->
@@ -677,7 +674,7 @@ const INVITE = {
   events : [
     { key:"mayon", pal:"mayon",
       name:"Mayon", urdu:"مایوں", ordinal:"The first evening",
-      day:"Thursday", dateLabel:"31 December 2026", time:"8:00 PM",
+      day:"Thursday", dateLabel:"31 December 2026", time:"8:00",
       startUTC:"20261231T150000Z", endUTC:"20261231T180000Z",
       venue:"Khattak House", address:"Khattak House, Multan",
       map:"https://www.google.com/maps/search/Ahmad%20Furqan%20Model%20Girls%20High%20School/@30.180370330810547,71.47467041015625,17z?hl=en",
@@ -687,7 +684,7 @@ const INVITE = {
 
     { key:"nikkah", pal:"nikkah",
       name:"Nikkah", urdu:"نکاح", ordinal:"The sacred bond",
-      day:"Friday", dateLabel:"1 January 2027", time:"7:00 PM",
+      day:"Friday", dateLabel:"1 January 2027", time:"7:00",
       startUTC:"20270101T140000Z", endUTC:"20270101T160000Z",
       venue:"Luckhwera House",
       address:"18 Kasi Bodla Road, Moza Mula Faqeer, Luckhwera House, Multan",
@@ -698,7 +695,7 @@ const INVITE = {
 
     { key:"mehendi", pal:"mehendi",
       name:"Mehendi & Qawali", urdu:"مہندی", ordinal:"The loudest night",
-      day:"Friday", dateLabel:"1 January 2027", time:"8:00 PM",
+      day:"Friday", dateLabel:"1 January 2027", time:"8:00",
       startUTC:"20270101T150000Z", endUTC:"20270101T180000Z",
       venue:"Mehendi Venue, Luckhwera House",
       address:"18 Kasi Bodla Road, Moza Mula Faqeer, Luckhwera House, Multan",
@@ -709,7 +706,7 @@ const INVITE = {
 
     { key:"shalima", pal:"shalima",
       name:"Shalima", urdu:"", ordinal:"The last celebration",
-      day:"Saturday", dateLabel:"2 January 2027", time:"8:00 PM onwards",
+      day:"Saturday", dateLabel:"2 January 2027", time:"8:00 onwards",
       startUTC:"20270102T150000Z", endUTC:"20270102T180000Z",
       venue:"Grand Venue Marquee",
       address:"Grand Venue Marquee, MA Jinnah Road, Near MDA Society, Multan",
@@ -1649,8 +1646,13 @@ const SONG_VOL = .22;
 const song = new Audio("media/song.m4a");
 song.loop = true; song.preload = "auto"; song.volume = 0;
 let songFade = null;
+let songDucked = false;
+/* the drums should be heard on their own */
+function duckSong(){ if(!songDucked){ songDucked = true; songTo(0, 450); } }
+function unduckSong(){ if(songDucked){ songDucked = false; if(soundOn) songTo(SONG_VOL, 1500); } }
 function songTo(target, ms){
   clearInterval(songFade);
+  if(target > 0 && song.paused) song.play().catch(() => {});
   const from = song.volume, t0 = performance.now(), dur = ms || 1400;
   songFade = setInterval(() => {
     const k = Math.min(1, (performance.now() - t0) / dur);
@@ -1669,9 +1671,10 @@ function setSound(on){
   soundBtn.setAttribute("aria-label", on ? "Turn sound off" : "Turn sound on");
   if(on){
     const ac = audio(); if(ac.state === "suspended") ac.resume();
-    song.play().then(() => songTo(SONG_VOL, 2200)).catch(() => {});
+    song.play().then(() => songTo(songDucked ? 0 : SONG_VOL, 2200)).catch(() => {});
   } else {
     songTo(0, 700);
+    songDucked = false;
     if(autoOn) toggleAuto(false);
   }
 }
@@ -1742,6 +1745,7 @@ setInterval(() => {
 function hitPad(btn, voice){
   if(!btn) return;
   if(!soundOn) setSound(true);
+  duckSong();
   play(voice);
   btn.classList.remove("hit"); void btn.offsetWidth; btn.classList.add("hit");
   setTimeout(() => btn.classList.remove("hit"), 120);
@@ -1766,8 +1770,9 @@ function toggleAuto(force){
   autoBtn.setAttribute("aria-pressed", String(autoOn));
   autoBtn.textContent = autoOn ? "Stop beat" : "Auto beat";
   clearInterval(autoTimer);
-  if(!autoOn) return;
+  if(!autoOn){ unduckSong(); return; }
   if(!soundOn) setSound(true);
+  duckSong();
   step = 0;
   autoTimer = setInterval(() => {
     const v = THEKA[step % THEKA.length];
@@ -1784,6 +1789,7 @@ function toggleAuto(force){
 autoBtn.addEventListener("click", () => toggleAuto());
 $("#clapBtn").addEventListener("click", () => {
   if(!soundOn) setSound(true);
+  duckSong();
   const t0 = AC ? AC.currentTime : 0;
   [0,.16,.3,.44].forEach(d => play("tali", t0 + d));
   kickViz(36);
@@ -1846,6 +1852,8 @@ $("#diyaBtn").addEventListener("click", () => {
 });
 $("#finaleBtn").addEventListener("click", () => {
   if(!soundOn) setSound(true);
+  duckSong();
+  setTimeout(unduckSong, 1800);
   ["dha","dha","dhin","na","tin","dha","dhin","dha"].forEach((v,i) =>
     setTimeout(() => { play(v); kickViz(40);
       burst(innerWidth*(.12+.1*i), innerHeight*(.3+.08*(i%3)), 30, 11); }, 110*i));
@@ -1889,7 +1897,9 @@ const secObs = new IntersectionObserver(es => {
 SECTIONS.forEach(s => secObs.observe(s));
 
 new IntersectionObserver(e => {
-  if(!e[0].isIntersecting && autoOn) toggleAuto(false);
+  if(e[0].isIntersecting) return;
+  if(autoOn) toggleAuto(false);
+  unduckSong();
 }, { threshold:0 }).observe($("#dholki"));
 
 /* the films behind the Mayon, Nikkah and Shalima windows:

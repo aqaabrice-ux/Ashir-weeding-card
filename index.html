@@ -1644,6 +1644,21 @@ function play(v, when){
   const ac = audio(); if(ac.state === "suspended") ac.resume();
   (VOICES[v] || VOICES.dha)(when === undefined ? ac.currentTime : when);
 }
+/* ── the song, kept low behind everything else ───────────────────────────── */
+const SONG_VOL = .22;
+const song = new Audio("media/song.m4a");
+song.loop = true; song.preload = "auto"; song.volume = 0;
+let songFade = null;
+function songTo(target, ms){
+  clearInterval(songFade);
+  const from = song.volume, t0 = performance.now(), dur = ms || 1400;
+  songFade = setInterval(() => {
+    const k = Math.min(1, (performance.now() - t0) / dur);
+    song.volume = Math.max(0, Math.min(1, from + (target - from) * k));
+    if(k === 1){ clearInterval(songFade); if(target === 0) song.pause(); }
+  }, 40);
+}
+
 const ICON_ON  = '<path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/>';
 const ICON_OFF = '<path d="M11 5 6 9H2v6h4l5 4z"/><line x1="22" y1="9" x2="16" y2="15"/><line x1="16" y1="9" x2="22" y2="15"/>';
 const soundBtn = $("#soundBtn"), soundIcon = $("#soundIcon");
@@ -1652,8 +1667,13 @@ function setSound(on){
   soundIcon.innerHTML = on ? ICON_ON : ICON_OFF;
   soundBtn.setAttribute("aria-pressed", String(on));
   soundBtn.setAttribute("aria-label", on ? "Turn sound off" : "Turn sound on");
-  if(on){ const ac = audio(); if(ac.state === "suspended") ac.resume(); }
-  else if(autoOn) toggleAuto(false);
+  if(on){
+    const ac = audio(); if(ac.state === "suspended") ac.resume();
+    song.play().then(() => songTo(SONG_VOL, 2200)).catch(() => {});
+  } else {
+    songTo(0, 700);
+    if(autoOn) toggleAuto(false);
+  }
 }
 soundBtn.addEventListener("click", () => setSound(!soundOn));
 

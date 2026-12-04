@@ -669,7 +669,7 @@ const INVITE = {
   bride : { name:"Esha Khattak",   first:"Esha",  parent:"Daughter of Arif Waseem Khan" },
   groom : { name:"Ashir Siddiqui", first:"Ashir", parent:"Son of M. Qamar ul Islam Siddiqui" },
   families : "Khattak & Siddiqui",
-  whatsapp : "",                 // digits only, country code first e.g. "923001234567"
+  whatsapp : "923190390847",                 // digits only, country code first e.g. "923001234567"
   rsvpBy   : "20 December 2026",
   countTo  : "nikkah",           // mayon | nikkah | mehendi | shalima
   hennaName: "Ashir",            // the name hidden in the bride's mehndi
@@ -680,6 +680,7 @@ const INVITE = {
       day:"Thursday", dateLabel:"31 December 2026", time:"8:00 PM",
       startUTC:"20261231T150000Z", endUTC:"20261231T180000Z",
       venue:"Khattak House", address:"Khattak House, Multan",
+      map:"https://www.google.com/maps/search/Ahmad%20Furqan%20Model%20Girls%20High%20School/@30.180370330810547,71.47467041015625,17z?hl=en",
       note:"Let's come together to add colour, haldi and happiness to Esha's Mayon.",
       colors:["#ffd74d","#f6b327","#15803d","#1aa65a"],
       dress:"Marigold yellow with bottle green." },
@@ -690,6 +691,7 @@ const INVITE = {
       startUTC:"20270101T140000Z", endUTC:"20270101T160000Z",
       venue:"Luckhwera House",
       address:"18 Kasi Bodla Road, Moza Mula Faqeer, Luckhwera House, Multan",
+      map:"https://maps.app.goo.gl/SYJDfZADD6vDUBqQ9?g_st=iw",
       note:"May Allah bless their union with love, peace and endless barakah. Ameen.",
       colors:["#fbf8f1","#e8d8b4","#c9a227","#8ca37b"],
       dress:"Ivory, soft gold and sage." },
@@ -700,6 +702,7 @@ const INVITE = {
       startUTC:"20270101T150000Z", endUTC:"20270101T180000Z",
       venue:"Mehendi Venue, Luckhwera House",
       address:"18 Kasi Bodla Road, Moza Mula Faqeer, Luckhwera House, Multan",
+      map:"https://maps.app.goo.gl/SYJDfZADD6vDUBqQ9?g_st=iw",
       note:"Mehendi ki rangat, qawali ki mithaas — aur dosti, pyar ki barsaat.",
       colors:["#ffc83d","#f59216","#d61a7a","#15803d"],
       dress:"Marigold, orange and green — the louder the better." },
@@ -710,6 +713,7 @@ const INVITE = {
       startUTC:"20270102T150000Z", endUTC:"20270102T180000Z",
       venue:"Grand Venue Marquee",
       address:"Grand Venue Marquee, MA Jinnah Road, Near MDA Society, Multan",
+      map:"https://www.google.com/maps?gs_lcrp=EgZjaHJvbWUyBggAEEUYOTIHCAEQIRiPAjIHCAIQIRiPAtIBBzMwOGowajeoAgCwAgA&um=1&ie=UTF-8&fb=1&gl=pk&sa=X&geocode=KTMg1AVqNTs5MQbpKGNx6jBw&daddr=GRAND+VENUE+MARQUEE,+M+A+Jinnah+Rd,+NIGANA+CHOWK,+Multan",
       note:"The Khattak and Siddiqui families will be waiting for your presence.",
       colors:["#8e0f22","#c2102e","#ffd76a","#f3e3c3"],
       dress:"Deep red, maroon and gold." }
@@ -1565,7 +1569,7 @@ $("#events").innerHTML = INVITE.events.map(e => `
     <p>${e.dress}</p>
   </div>
   <div class="ev-acts rise">
-    <a class="btn" href="https://www.google.com/maps/dir/?api=1&destination=${enc(e.address)}" target="_blank" rel="noopener">Get directions</a>
+    <a class="btn" href="${e.map || "https://www.google.com/maps/dir/?api=1&destination=" + enc(e.address)}" target="_blank" rel="noopener">Get directions</a>
     <a class="btn ghost" href="${gcal(e)}" target="_blank" rel="noopener">Add to calendar</a>
   </div>
   </div>

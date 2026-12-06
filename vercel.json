@@ -19,6 +19,15 @@
       ]
     },
     {
+      "source": "/media/mehendi.mp4",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
       "source": "/media/shalima.mp4",
       "headers": [
         {
@@ -47,6 +56,15 @@
     },
     {
       "source": "/media/bg-nikkah.jpg",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
+      "source": "/media/bg-mehendi.jpg",
       "headers": [
         {
           "key": "Cache-Control",
